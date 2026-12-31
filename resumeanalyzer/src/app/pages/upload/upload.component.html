@@ -1,0 +1,86 @@
+<section class="hero">
+  <h1>Interview practice from your resume</h1>
+  <p>Upload a PDF and get questions based on your own skills.</p>
+
+  <div class="picker">
+    <label class="file">
+      <input #f type="file" accept="application/pdf"
+             (change)="pick(f.files?.[0])">
+      {{ fileName() || 'Choose your resume (PDF)' }}
+    </label>
+  </div>
+
+  @if (file()) {
+    <nav class="tabs">
+      <button type="button" [class.active]="tab() === 'quiz'" (click)="open('quiz')">Resume quiz</button>
+      <button type="button" [class.active]="tab() === 'score'" (click)="open('score')">Resume score</button>
+      <button type="button" [class.active]="tab() === 'dsa'" (click)="open('dsa')">DSA practice</button>
+    </nav>
+  }
+</section>
+
+@if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+
+@if (submitted()) {
+  <div class="result">
+    <strong>{{ score() }}/{{ questions().length }}</strong>
+    <span>correct answers</span>
+  </div>
+}
+@if (tab() === 'quiz'){
+@for (q of questions(); track $index; let i = $index) {
+  <fieldset class="question">
+    <legend>{{ i + 1 }}. {{ q.question }}</legend>
+
+    @for (o of q.options; track o.option) {
+      <label class="option"
+             [class.picked]="selected()[i] === o.option"
+             [class.correct]="submitted() && o.option === q.correctoption"
+             [class.wrong]="submitted() && selected()[i] === o.option && o.option !== q.correctoption">
+        <input type="radio" [name]="'q' + i" [disabled]="submitted()"
+               [checked]="selected()[i] === o.option" (change)="choose(i, o.option)">
+        <b>{{ o.option }}</b>
+        <span>{{ o.value }}</span>
+      </label>
+    }
+  </fieldset>
+}
+
+@if (questions().length && !submitted()) {
+  <div class="bar">
+    <div>
+      <span>{{ answered() }} of {{ questions().length }} answered</span>
+      <progress [value]="answered()" [max]="questions().length"></progress>
+    </div>
+    <button class="primary" (click)="submitqns()">Check answers</button>
+  </div>
+}
+}
+
+
+@if (tab() === 'score') {
+  @if (resumescore(); as r) {
+    <div class="card score">
+      <strong>{{ r.Score }}<small>/100</small></strong>
+      <progress [value]="+r.Score" max="100"></progress>
+    </div>
+    <div class="grid">
+      <div class="card good"><h3>Strong points</h3><p>{{ r.strongpoints }}</p></div>
+      <div class="card weak"><h3>Weak points</h3><p>{{ r.weakpoints }}</p></div>
+    </div>
+  } @else if (!error()) { <p>Reviewing your resume…</p> }
+}
+
+@if (tab() === 'dsa') {
+  <ol class="road">
+    @for (s of dsaroadmap(); track $index) {
+      <li class="card">
+        <h3>{{ s.time }}</h3>
+        <p>{{ s.patternstopractice }}</p>
+        <span class="chip">{{ s.platform }}</span>
+      </li>
+    } @empty {
+      <li class="card">Building your roadmap…</li>
+    }
+  </ol>
+}
