@@ -20,7 +20,8 @@ export interface DsaRoadmap { platform: string; patternstopractice: string;time:
 export class ApiService {
   private http = inject(HttpClient);
   current?: Started; // questions of the running interview
-  baseurl='http://localhost:8080/api/';
+
+  baseurl = "https://airesumeanalyzer-production-b8dab1ac.up.railway.app/api/";
 
   resumes() { return this.http.get<Resume[]>('/api/resumes'); }
   interviews() { return this.http.get<Summary[]>('/api/interviews'); }
