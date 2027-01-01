@@ -75,6 +75,11 @@ answered() {
 
    open(value: string)
    {
+
+    if(this.file().size==0)  { alert("Please upload a file first"); return; }
+    else if(this.tab()==value)  return;
+    else
+    {
       this.tab.set(value);
        if(value=='score')
        {
@@ -99,5 +104,6 @@ answered() {
           }
         });
        }
+      }
    }
 }
